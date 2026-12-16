@@ -1,0 +1,48 @@
+Lean 4.24.0 797c613eb9b6d4ec95db23e3e00af9ac6657f24b
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Mathlib manifest sha256 d1208145605d20579ecc91977126e7647e0216a3f7b7d2b9a55d33d040bcd0b8
+dependency plausible dfd06ebfe8d0e8fa7faba9cb5e5a2e74e7bd2805
+dependency LeanSearchClient 99657ad92e23804e279f77ea6dbdeebaa1317b98
+dependency importGraph d768126816be17600904726ca7976b185786e6b9
+dependency proofwidgets 556caed0eadb7901e068131d1be208dd907d07a2
+dependency aesop 725ac8cd67acd70a7beaf47c3725e23484c1ef50
+dependency Qq dea6a3361fa36d5a13f87333dc506ada582e025c
+dependency batteries 8da40b72fece29b7d3fe3d768bac4c8910ce9bee
+dependency Cli 91c18fa62838ad0ab7384c03c9684d99d306e1da
+8d7a3334a176c0d1758d95627ff51f4a764f0fe6dc88b3ab8552c8bafa3406a8 Rounding.lean
+'TensorPaths.Graph.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+6f1fcce8e8c9655fc8389ae7d9bd35d926124621e8209bca16f5a61fc2df19d0 Clipping.lean
+'TensorPaths.Site.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+2a762c533eee8052c56ba49c787004b25ff42dfd16c297bf2436ca04b885a073 Metric.lean
+'TensorPaths.Frame.localBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.frameOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+fa940f537ddee39e933d0bbc89409b0095f63da157f9cc0b40c4aaee2b1ec3d2 Criterion.lean
+'TensorPaths.Graph.keepBetter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Graph.roundTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Graph.cutBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+947c765cb8916a9d23fbf153123d9b15696cbe5b9ee1b557a1c9757a19b4b054 Equality.lean
+'TensorPaths.cutAdmissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Graph.optimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Graph.exactness' depends on axioms: [propext, Classical.choice, Quot.sound]
+2a95180c24d3a25b4a22894714d8eb9f960580e729ebb3f540a6ef907f39cc31 Stars.lean
+'TensorPaths.Stars.metricEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Stars.cutEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Stars.reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.numericalGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+230be3d987de49259de56958b4813db416fdb24c2c126cf9972fee17ef3b1f01 Prism.lean
+'TensorPaths.Paired.order' depends on axioms: [propext, Quot.sound]
+'TensorPaths.Paired.boundaries' depends on axioms: [propext, Quot.sound]
+'TensorPaths.Paired.metricEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Paired.pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Paired.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Paired.restrictedLift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.Paired.doubledUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+61fe8c37d0f392d4972876fde2e6c51b68c9b988bf2f71688d235c009c3a7395 Stability.lean
+'TensorPaths.pairedStability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TensorPaths.portBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+a92f69a8f8265e4ac7e69079e7da074ad4f49096bde29c9d7f7448817c2ff94f Pieces.lean
+'TensorPaths.Pieces.column' does not depend on any axioms
+'TensorPaths.Pieces.row' does not depend on any axioms
+'TensorPaths.Pieces.parity' does not depend on any axioms
+'TensorPaths.Pieces.block' does not depend on any axioms
+PASS 9 modules, 27 named axiom reports

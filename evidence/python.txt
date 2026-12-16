@@ -1,0 +1,36 @@
+Gap per equation at epsilon 1/2000: 499/500
+Matching prefixes compared with all completions: 264
+Degree seven: independent spectral checks through side size 10, expansion through 7.
+Block, row, column and parity checks passed.
+Unrestricted equation optima for odd and even requests: 58 60
+Clipping at coefficient 14: 1400 positive mesh tests, edge pairs: 10860
+K5 demand (zero-based): [0, 4, 11, 12, 1, 8, 9, 13, 3, 2, 10, 6, 5, 7, 14]
+Simple labelled 4-regular graphs for orders 5 to 8: [1, 15, 465, 19355]
+Multigraph examples including loops: 5
+All labelled 4-regular multigraphs for orders 2 to 5: [3, 15, 138, 2021]
+Full parity-to-swaps assignment lifts: 136
+Reverse checks on lifted, perturbed and arbitrary strings: 308
+Six positions: binary gain 2, metric witness 9/4.
+Single-copy wire transfer in both directions: 38
+Parsimony on all 4096 leaf assignments: maximum difference 2.
+Rational rounding inputs on K4: 6561
+Paired prism lifts with the two allowed blocks: 136
+Normalization on exact, perturbed and arbitrary cuts: 332
+Optimal cut tables recovered from permutations alone: 6
+Additional rational path tables rounded: 8
+Strict improvements above the supplied gain, with all four layer choices: 10
+Sharp exception counts: [16, 16, 40, 32, 32, 64]
+Stability on 30 tables including 12 exact nonbinary maximizers passed.
+Two contradictory equations: 3650 positions, gain and parsimony difference 2394.
+Nine occurrences of one variable: 5474 positions, gain 3594.
+General one-third guarantee on all permutations through size 8: 46233
+26-cycle boundary sets and balanced flows: 15275 924
+Suppressed boundaries, chord minima and their multiplicities passed.
+Degree ten: independent spectral checks through side size 10, expansion through 7.
+26-cycle assignment lifts and optimal tables recovered: 146 8
+26-cycle sharp exception counts: [32, 32, 80, 64, 64, 128, 40, 112]
+Two contradictory equations with 26-cycles: 3458 positions, gain 2266.
+26-cycle strict recovery tests: 10
+26-cycle gap per equation at epsilon 1/10000: 2499/2500
+Midpoint errors, fixed word and sharp 5/4 shortfall checks passed.
+All checks passed.

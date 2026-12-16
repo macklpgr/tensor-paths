@@ -1,0 +1,736 @@
+\documentclass[11pt,a4paper]{article}
+% All figures are native TikZ. No external image converter is used.
+\newcommand{\DoNotLoadEpstopdf}{}
+% Avoid a working-directory-dependent identifier in the PDF trailer.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[left=26mm,right=26mm,top=25mm,bottom=25mm,headheight=14pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.89]{helvet}
+\usepackage{microtype,amsmath,amssymb,amsthm,booktabs,xcolor,tikz,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{000000}
+\definecolor{deep}{HTML}{242424}
+\definecolor{muted}{HTML}{494949}
+\definecolor{clay}{HTML}{666666}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}%
+  {\normalfont\Large\bfseries\color{deep}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+  {\normalfont\large\bfseries\color{deep}}}
+\makeatother
+\hypersetup{colorlinks=true,linkcolor=deep,urlcolor=deep,citecolor=deep,
+  pdftitle={The cost of reordering a tensor path},pdfauthor={Mack Grenfell},
+  pdfsubject={Asymptotic restriction, maximum cut and permutations of binary strings}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{muted}\small\itshape The cost of reordering a tensor path}
+\fancyhead[R]{\color{muted}\small\thepage}
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{deep}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\widowpenalty=8500\clubpenalty=8500
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\MC}{\operatorname{mc}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\gap}{\operatorname{gain}}
+\newcommand{\OPT}{\operatorname{opt}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\para}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+
+\newcommand{\captext}[2]{\par\smallskip\noindent{\small\sffamily\color{muted}\textbf{\color{deep}#1}\enspace #2\par}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.025}
+\raggedbottom
+\begin{document}\color{ink}
+\thispagestyle{plain}
+\begingroup
+\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries The cost of reordering a tensor path\par}
+\vspace{5pt}
+{\large\color{deep}Asymptotic rank, maximum cuts and binary transitions\par}
+\vspace{6pt}
+{Mack Grenfell\hfill{\small\color{muted}16 December 2026}\par}
+\endgroup
+\vspace{10pt}
+\noindent\begingroup\small\textbf{Abstract.}
+How many shared bits per copy does it cost to reorder a path of binary wires by local linear maps?
+For every $4$-regular multigraph on $m\ge2$ vertices we construct two paths on $3m$ parties. In either direction the cost equals the base-two logarithm of the graph tensor's asymptotic rank over any field. The maximum increase in binary transitions equals the maximum cut size.
+Estimating this increase to additive error $N/865$ on $N$ positions is NP-hard even when the permutation fixes both ends and swaps every interior position across the midpoint. The same bound holds for two Ptolemaic metric relaxations. A cut attains both optima on every output of the reduction.
+We prove the key $26$-cycle inequality by hand, without enumerating splits. For simple cubic graphs a cut covering $14/15$ of the edges suffices for metric exactness.
+Our tensor hardness result is conditional on spectral inequalities for three and four parties.\par\endgroup
+
+\section{One permutation, three costs}
+Write a binary string on a set $V$ of $N$ labels. Reading it along a path counts one transition per edge between different bits. For two Hamiltonian paths $S$ and $D$ let
+\[
+    \gap(S,D)=\max_{U\subseteq V}
+      \bigl(\cut_D(U)-\cut_S(U)\bigr),
+\]
+where $U$ is the set of ones. The input is a permutation giving the order of $D$ relative to $S$. The labels stay fixed when the reading order changes.
+
+\begin{center}\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=.745cm,y=.76cm,
+  pt/.style={circle,draw=muted,fill=white,line width=.65pt,minimum size=15pt,inner sep=0pt,
+             font=\sffamily\small,text=ink},
+  hub/.style={pt,draw=deep,fill=deep,text=white,font=\sffamily\bfseries\small}]
+\foreach \y/\lab/\row in {1/S/{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14},0/D/{0,4,11,12,1,8,9,13,3,2,10,6,5,7,14}}{
+  \node[anchor=east] at (-.6,\y) {$\lab$};
+  \draw[muted,line width=.7pt] (0,\y)--(14,\y);
+  \foreach \k in {2,5,8,11}{\draw[clay,line width=2pt] (\k,\y)--(\k+1,\y);}
+  \foreach \a [count=\k from 0] in \row {
+     \pgfmathtruncatemacro{\b}{floor(\a/3)+1}
+     \pgfmathtruncatemacro{\c}{mod(\a,3)}
+     \ifnum\c=1 \node[hub] at (\k,\y) {\b};
+     \else \node[pt] at (\k,\y) {\b};\fi
+  }
+}
+\end{tikzpicture}
+\captext{Figure 1.}{A pair of paths for $K_5$. Discs represent distinct parties. Each number denotes a group with one solid centre and two open ends. The four thick edges occur in both paths. Ignoring them, the lower row contains every unordered pair of different numbers once.}
+\end{minipage}\end{center}
+
+When the two transition counts in Figure~1 are subtracted, the thick edges cancel. A string constant in each group realizes exactly its cut score on $K_5$. For an arbitrary string, copying each centre's bit to both ends cannot decrease the gain. Each changed bit removes one transition in $S$ and loses at most one in $D$, after cancellation. Thus the gain is $\MC(K_5)=6$. This observation extends to distances and, with a different proof, to tensors.
+
+Theorem~\ref{encode} makes this correspondence exact. Theorem~\ref{criterion} gives a sufficient condition for a cut to maximize a continuous relaxation. We use it in Theorem~\ref{main} to construct hard permutations admitting an optimal string built from just one twelve-bit word and its complement. Proposition~\ref{concentration} bounds the number of positions that can depart from a cut at optimum.
+
+\para{Six positions.}
+Permuting $012345$ into $034125$ already separates the binary and metric problems. Section~\ref{sec:swap} gives a gain of two, a metric optimum of $9/4$ and a shared-bit cost equal to the exponent of square matrix multiplication.
+
+\newpage
+\section{The comparison theorem}\label{sec:model}
+For a symmetric table $d$ with zero diagonal put $d(G)=\sum_{ij\in E(G)}d_{ij}$, counting unordered edges with multiplicity. Write $\MC(G)$ for the maximum cut size. Let $\cD(V)$ be the compact set of pseudometrics satisfying Ptolemy and the mass bound
+\begin{align}
+ d_{ab}d_{ij}&\le d_{ai}d_{bj}+d_{aj}d_{bi} &&(a,b,i,j\in V),\label{pt}\\
+ 4\sum_{i<j}p_i p_jd_{ij}&\le1 &&(p_i\ge0,\ \textstyle\sum_i p_i=1).\label{mass}
+\end{align}
+The two-site test gives $d_{ij}\le1$. Cut tables $d_{ij}=|1_U(i)-1_U(j)|$ satisfy both inequalities. Set
+\[
+ B(G)=\max_{d\in\cD(V)}d(G),\qquad
+ B(S,D)=\max_{d\in\cD(V)}\bigl(d(D)-d(S)\bigr).
+\]
+For graphs, $B$ is the Ptolemy--Zhou bound $B_{\rm PZ}$ of \cite[pp.~8--9]{Wang}. Both $B$ and $B_3$ require Ptolemy. For $B_3$ we test \eqref{mass} only on at most three sites, so $B\le B_3$. All metric comparisons below hold for both choices.
+
+\para{Tensors.}
+Fix a field $\F$. For each edge $ij$ put one binary wire $e_0\otimes e_0+e_1\otimes e_1$ at $i,j$ and trivial factors elsewhere. Multiply these tensors, grouping all factors at each vertex, to obtain $T(G)$. A restriction uses one linear map per party. Let $I_V(r)=\sum_{q=1}^r\bigotimes_{i\in V}e_q$ be the shared diagonal of dimension $r$. Tensor rank $R$ is the least $r$ for which $I_V(r)$ restricts to the tensor. Both rates below are in bits per copy.
+\[
+ \tau_\F(G)=\lim_{k\to\infty}\frac{\log_2 R(T(G)^{\otimes k})}{k},\qquad
+ \rho_\F(S,D)=\lim_{k\to\infty}\frac{\log_2 h_k}{k},
+\]
+where $h_k$ is the least $r$ for which $T(S)^{\otimes k}\otimes I_V(r)$ restricts to $T(D)^{\otimes k}$.
+The limits exist by submultiplicativity. All costs are finite since a projection onto a nonzero coefficient can discard the supply. A cut flattening of $T(G)$ has matrix rank $2^{\cut_G(U)}$, since each crossing edge contributes rank two. This proves
+\[
+ \tau_\F(G)\ge\MC(G),\qquad \rho_\F(S,D)\ge\gap(S,D).
+\]
+For either path alone, bipartition and expansion in the wire basis give rank exactly $2^{N-1}$. The maps in the conversion act at fixed labels. Permuting whole parties for free would trivialize the question.
+
+\para{An approximation for every permutation.}
+Let $q=|E(D)\setminus E(S)|$. Both metric costs and $\rho_\F$ are at most $q$. Keep common wires, discard surplus wires and make each missing wire from a shared bit. One can always find a string of gain at least $q/3$ in polynomial time, giving a factor-three estimate for all the costs without any spectral hypothesis.
+
+The demand-only edges form disjoint paths. Divide each into blocks of three vertices and a possible shorter final block. Colour each block alternately, with an independent fair first bit. A component of $s$ vertices forces $s-\lceil s/3\rceil\ge 2(s-1)/3$ crossings. A supply-only edge inside a block joins equal bits. Edges between blocks cross with probability $1/2$. With $c\ge 2q/3$ forced crossings, the expected gain is at least $c+(q-c)/2-q/2\ge q/3$. Fix the first bits by conditional expectations.
+
+\begin{thm}[Two directions]\label{encode}
+From a $4$-regular multigraph $W$ on $m\ge2$ vertices one can construct in polynomial time two Hamiltonian paths on $3m$ labels with the same endpoints such that
+\[
+ \rho_\F(S,D)=\rho_\F(D,S)=\tau_\F(W),\quad
+ \gap(S,D)=\gap(D,S)=\MC(W)
+\]
+over every field. Also $B(S,D)=B(D,S)=B(W)$, and likewise for $B_3$. If $W$ is loopless the common edges occupy precisely the positions $3,6,\ldots,3m-3$ in each edge list. Adding the common closing edge preserves the identities.
+\end{thm}
+
+\section{Encoding by two-edge paths}\label{sec:encode}
+Parallel edges have their own wires. A loop contributes two to the degree and gives a nonzero local vector, which we may omit. Replace each vertex $i$ of $W$ by a centre $C_i$ with two ports $L_i,R_i$. List the triples in any order to make the supply
+\[
+ S=(L_1,C_1,R_1,\ L_2,C_2,R_2,\ \ldots,\ L_m,C_m,R_m).
+\]
+Call the edges $R_i L_{i+1}$ the connectors. The demand will consist of a new set of two-edge stars on the same centres and ports, linked by the same connectors.
+
+\para{Orient and splice.}
+Orient $W$ with two incoming and two outgoing edges per vertex by following Euler tours in its components. For each arrow $i\to j$, join $C_i$ to a port at $j$, using each port once. Add the connectors. The resulting graph consists of one path from $L_1$ to $R_m$ and possibly some cycles. If it is disconnected, some $L_j,R_j$ lie in different components. Otherwise the connectors would put every port in a single component, and every centre has a port neighbour.
+
+Interchange the two centres assigned to those two ports. Removing one spoke from each of two cycles opens them into paths, and the exchanged spokes join them into one cycle. If one component is the open path, the exchange inserts the other cycle into it. This also works when one port is a path endpoint. In each case the number of components falls by one and the arrows are unchanged. Repeat to get $D$. Starting at $L_1$, it alternates two spokes with a connector. A spoke is common exactly when the corresponding arrow is a loop.
+
+\para{Why it reverses.}
+Every port $p$ has one old centre $C_j$ and one new centre $C_i$. Its unordered pair $ij$ is exactly one edge of $W$, and all edges occur once. In reverse, simply use the new stars as groups. This exchanges the old and new centres of every port, preserving the very same list of unordered pairs.
+
+\begin{proof}[Proof of Theorem~\ref{encode}]
+For a pseudometric $d$, cancel the connectors. Each port contributes
+\[
+  d(C_i,p)-d(C_j,p)\le d(C_i,C_j).
+\]
+Summing bounds the difference by the score of $W$ on the centres. Conversely, duplicating $C_j$ at each of its old ports realizes equality for every prescribed table on the centres. Restriction and duplication preserve cut tables, \eqref{pt} and \eqref{mass}. In the last case push the masses to the centres. This also proves the assertion for $B_3$.
+
+For tensors, write $A\to B$ for restriction. We prove the finite-copy bounds
+\[
+ 2^{k\tau_\F(W)}\le h_k\le R(T(W)^{\otimes k}).
+\]
+For the upper bound use wire transport \cite[Lemmas~3.6 and 6.4]{Zhou}. Start with a rank decomposition of $T(W)^{\otimes k}$ of size $r$. Use $I_V(r)$ to produce it on the centres, mapping each unused copy of every basis label to $1$. For a nonloop $i\to j$ transfer the factor at $C_j$ to the port $p$ at $j$ along its supply spoke. The local map at $C_j$ contracts the two $k$-bit labels by $e_x\otimes e_y\mapsto 1_{x=y}$. For a loop simply keep the old spoke. Every supply spoke is used once and the connectors are left intact. Hence $h_k\le R(T(W)^{\otimes k})$.
+
+For the lower bound, group each old star into one party. This permits more local maps, so the given restriction still holds. Supply spokes become local nonzero vectors, which can be inserted or removed. At each group $e_q\mapsto e_q^{\otimes3}$ has a linear left inverse. Thus the grouped diagonal is equivalent to a diagonal on the $m$ groups. Write $P$ for the grouped connector tensor and $X=T(W)$. The grouped restriction is
+\[
+ P^{\otimes k}\otimes I_{[m]}(h_k)\ \longrightarrow\
+ P^{\otimes k}\otimes X^{\otimes k}.
+\]
+Apply it $j$ times, acting as the identity on the copies of $X$ already obtained. Project the final connector factor onto any nonzero coefficient, rescaling to one. Hence
+\[
+ R(X^{\otimes kj})\le R(P^{\otimes k})\,h_k^j.
+\]
+Divide the logarithm by $kj$ and let $j\to\infty$ with $k$ fixed. This gives the lower bound without cancelling a factor in a rank inequality. Now let $k\to\infty$. The same argument works in reverse with the new stars as groups, and with a common closing edge included in $P$.
+\end{proof}
+
+\para{Reading the graph back.}
+There is a converse at the level of input structure. Divide two lists into consecutive triples. Suppose they have the same set of middle labels and the same set of unordered connectors between triples. Each remaining label contributes one edge between its two middle neighbours, one from each list. Each centre has degree four counting multiplicity. The proof above applies verbatim, since it used just these incidences. This gives an exact translation in both directions between such path comparisons and $4$-regular multigraphs.
+
+\subsection{An involution across the midpoint}\label{sec:swap}
+The reverse identity lets us impose a strong condition on the permutation. Use two disjoint copies $A,B$ of the labels and concatenate
+\[
+ S_0=(S_A,\rev D_B),\qquad D_0=(S_B,\rev D_A).
+\]
+The permutation swaps corresponding labels between the halves. It is an involution without fixed points. The bridge between the two halves is common because the paths end at the same label. Reading $D_0$ backwards reveals a forward comparison on $A$ and a reverse comparison on $B$.
+\begin{prop}\label{swap}
+For these paths $\rho_\F(S_0,D_0)=2\tau_\F(W)$, $\gap(S_0,D_0)=2\MC(W)$ and $B(S_0,D_0)=2B(W)$. Add the same two fresh endpoints $x,y$ to both lists, one at each end, obtaining $S_*,D_*$. Then
+\begin{align*}
+ \gap(S_*,D_*)&=2\MC(W)+2,\\
+ B(S_*,D_*)&\le 2B(W)+2,\qquad
+ \rho_\F(S_*,D_*)\le 2\tau_\F(W)+2.
+\end{align*}
+Each upper bound is attained whenever its graph quantity equals $\MC(W)$.
+\end{prop}
+\begin{proof}
+For cuts and distances the bridge cancels. Restricting to each half gives the upper bound. For equality pull one optimal table back to the whole label set, sending both copies of each centre to the same site and each port to its supply centre in that half. This also specifies all cross-half distances. For tensors, run the two conversions in parallel. In the converse proof above, group the two copies of each centre together after grouping their respective supply stars. The remaining demand is $T(W)^{\otimes 2k}$ with the common connector and bridge factors, so the same iteration gives the lower bound. In particular no additivity of asymptotic rank exponents on disjoint graphs is assumed.
+
+Each new end adds at most one to the cut or metric gain. A shared bit can create its demand wire, giving the tensor bound. To attain the cut bound, complement one half's optimal colouring if needed so that the two outer supply labels have opposite bits. Copy those bits to $x,y$ respectively. Both new supply edges are uncut and both demand edges cross. The reversal on $B$ matters here. The port at an outer end can belong to different centre groups in the two readings, so we choose the complement after assigning those groups.
+\end{proof}
+
+\newpage
+\para{Six positions.}
+A cut need not attain the metric optimum. Consider
+\[
+          S=(0,1,2,3,4,5),\qquad D=(0,3,4,1,2,5).
+\]
+This permutation fixes both ends and swaps across the midpoint. Cancel the common edges $12,34$ and group $01,23,45$ about centres $0,2,4$. There is one port per centre, and the three demand spokes project to a triangle. The same transport and grouping proof works with one port, giving
+\[
+   \gap(S,D)=2,\qquad B(S,D)=B_3(S,D)=9/4,\qquad
+   \rho_\F(S,D)=\tau_\F(K_3)=\omega_\F .
+\]
+The triangle cut is attained by $001100$. The uniform mass test gives the triangle upper bound $9/4$. Three pairwise distances $3/4$ attain it since $\sum_{i<j}p_i p_j\le1/3$ on three sites. The triangle tensor is the square matrix multiplication tensor \cite[pp.~30 and 33]{Zhou}. Here $\omega_\F$ denotes the exponent for square matrix multiplication over $\F$. The strict separation asserted here is between gain and the metric optima.
+
+\section{When a cut attains the metric optimum}\label{sec:round}
+To use the encoding for hardness, we want a graph on which cuts attain the continuous upper bound. The key is to pay for rounding errors only on edges likely to be uncut. We use mass tests on at most three sites.
+
+\begin{thm}[Cut criterion]\label{criterion}
+Let $G$ be a finite simple graph with $m>0$ edges, all nonzero degrees odd and maximum degree at most $3\lambda$, where $\lambda\ge1$. Write $M=\MC(G)$ and $b=m-M$. If $M\ge14\lambda b$, then
+\[
+                  B_3(G)=B(G)=M.
+\]
+Every maximizing table restricts to a maximum cut table on the nonisolated vertices. Given rational $\lambda$, a rational feasible table and a cut of size $R_0\ge14\lambda(m-R_0)$, one can find a cut of size at least the table's score in polynomial time. For cubic graphs a cut of size $14m/15$ or larger suffices.
+\end{thm}
+
+\subsection{The rounding margin}
+After dropping isolates, put $Q(x,y)=x+y-2xy$ and $z(x)=x(1-x)$. For numbers $v_i\in[0,1]$ let
+\[
+ F(v)=\sum_{ij\in E(G)}Q(v_i,v_j),\qquad Y(v)=\sum_i z(v_i).
+\]
+Here $F$ is the expected size of an independent random cut. The next inequality uses odd degrees to improve on this expectation.
+\begin{lem}\label{variance}
+On any finite simple graph with all degrees odd, some cut has size at least $F(v)+Y(v)$. The coefficient of $Y$ is best possible even for cubic graphs.
+\end{lem}
+\begin{proof}
+If adjacent vertices $i,j$ are fractional, move their probabilities to $v_i+t,v_j-t$. In $F$, only their common edge has a quadratic term, with coefficient $2$. The two variances cancel that term exactly. Move to an end of the feasible interval without decreasing $F+Y$. After at most $|V|$ moves the remaining fractional vertices are independent.
+
+At such a vertex the slope of $F$ is the difference between the numbers of neighbours of each bit. It is odd, hence has magnitude at least one. The derivative of $z$ lies in $[-1,1]$, so rounding in the direction of this slope does not decrease $F+Y$. At a cut $Y=0$. For sharpness use $K_4$ with $v_i=1/2$ for all $i$. Then $F=3$, $Y=1$ and $M=4$.
+\end{proof}
+
+\subsection{Turning a table into probabilities}
+Take a feasible $d$ on the nonisolated vertices and a diameter pair $a,b'$ at distance $D$. If $D<14\lambda/(1+14\lambda)$ then $d(G)\le Dm<14\lambda m/(1+14\lambda)$. Otherwise divide the distances by $D$, write $r=d/D$, and put
+\[
+ \theta=\lambda\frac{1-D}{D}\in[0,1/14],\qquad
+ r_{ai}=x_i+s_i,\qquad r_{b'i}=1-x_i+s_i.
+\]
+The triangle inequality and the diameter give $0\le s_i\le\min(x_i,1-x_i)$. In \eqref{mass} use masses $1/2-(1-x_i)t$, $1/2-x_i t$ and $t$ at $a,b',i$ for $0\le t\le1/2$, combining repeated labels. After division by $D$ this says
+\[
+ 1+4t s_i-4t^2(s_i+z(x_i))\le1+\theta/\lambda.
+\]
+Taking $t=s_i/(2(s_i+z(x_i)))$ when the denominator is nonzero gives
+\begin{equation}\label{triple}
+                       s_i^2\le(\theta/\lambda)(s_i+z(x_i)).
+\end{equation}
+The zero denominator case is immediate. Ptolemy with the same diameter pair gives
+\begin{equation}\label{spoke}
+       r_{ij}\le Q(x_i,x_j)+s_i+s_j+2s_i s_j.
+\end{equation}
+
+We choose a common clipping threshold $q<1/2$ so that $4z(q)$ is just below $14\theta$. For $\theta=0$ set $q=0$. Otherwise take the largest multiple of $\theta/20$ in $[0,7\theta]$ with $z(q)<7\theta/2$. Since $7\theta\le1/2$ and $z(7\theta)\ge7\theta/2$, the next mesh point exists. On this interval $z$ increases with slope at most one. Hence
+\[
+  \frac{69}{20}\theta\le z(q)<\frac72\theta \qquad (\theta>0).
+\]
+Put $A=4z(q)$, so $1-A=(1-2q)^2>0$. Map $[q,1-q]$ linearly onto $[0,1]$, clipping outside it. Equivalently, set
+\[
+ c_i=\min(q,x_i,1-x_i),\qquad
+ v_i=\frac{x_i-c_i}{1-2c_i},\qquad z_i=z(v_i)/\lambda .
+\]
+\begin{lem}\label{clip}
+For $V_{ij}=Q(v_i,v_j)$ we have
+\begin{equation}\label{local}
+ r_{ij}\le V_{ij}+A(1-V_{ij})+\tfrac13(1-A)(z_i+z_j).
+\end{equation}
+\end{lem}
+\begin{proof}
+When $\theta=0$, all $s_i$ vanish by \eqref{triple} and \eqref{spoke} suffices. Suppose $\theta>0$. If $c_i=q$ then $z(x_i)=z(q)+(1-A)z(v_i)$. Otherwise $v_i$ is a bit and $z(x_i)=z(c_i)\le z(q)$. Thus \eqref{triple} and $\lambda\ge1$ give
+\begin{align*}
+ 3(s_i+s_i^2)&\le z(q)+(1-A)z_i+4s_i-(1/\theta-3)s_i^2\\
+              &\le 3z(q)-24\theta^2+(1-A)z_i .
+\end{align*}
+Indeed the quadratic in $s_i$ is at most $4\theta/(1-3\theta)$ and
+\[
+  \frac{2}{1-3\theta}+12\theta\le\frac{262}{77}<\frac{69}{20}\le\frac{z(q)}{\theta}.
+\]
+
+For $c_j<q$ we also have $s_j+s_j^2\le z(c_j)+8\theta^2$. If $s_j\le2\theta$, use $s_j\le c_j$ and $z(s_j)\le z(c_j)$. Otherwise \eqref{triple} gives
+\[
+ s_j+s_j^2-z(c_j)\le 2s_j-(1/\theta-1)s_j^2\le4\theta^2 ,
+\]
+since the quadratic decreases for $s_j\ge2\theta$.
+
+Put $C=Q(c_i,c_j)$. Then $z(c_i)+z(c_j)\le C\le 2z(q)$ by the identity $C-z(c_i)-z(c_j)=(c_i-c_j)^2$ and monotonicity of $Q$ on $[0,1/2]^2$. If $c_i=q$, the first estimate saves $8\theta^2$ relative to $z(c_i)+(1-A)z_i/3$, covering any excess at $j$. The same holds with $i,j$ exchanged. Thus whenever at least one $c$ equals $q$, use $2s_i s_j\le s_i^2+s_j^2$ and $Q(x_i,x_j)=V_{ij}+C(1-2V_{ij})$ in \eqref{spoke} to get
+\[
+ r_{ij}\le V_{ij}+2C(1-V_{ij})+\tfrac13(1-A)(z_i+z_j).
+\]
+This gives \eqref{local} since $2C\le A$. If both $c$'s are smaller than $q$, both $v$'s are bits. For opposite bits use $r_{ij}\le1$. For equal bits the first estimate at both ends gives $r_{ij}\le C+2z(q)\le A$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{criterion}]
+For $D\ge14\lambda/(1+14\lambda)$ sum \eqref{local}. By the degree bound the variance terms contribute at most $(1-A)Y$. If $R$ is the cut size returned by Lemma~\ref{variance}, then
+\begin{equation}\label{aggregate}
+   \frac{d(G)}D\le (1-A)(F+Y)+Am\le R+A(m-R).
+\end{equation}
+Replacing $R$ by $M$ gives
+\[
+ d(G)\le D(M+Ab)\le DM+14\lambda(1-D)b\le M.
+\]
+When $D<1$, strictness follows from $A<14\theta$ if $b>0$ and from $DM<M$ otherwise. Below the diameter threshold, $d(G)\le Dm<M$. At $D=1$ all $s_i=0$ and $v_i=x_i$. Equality forces $Y=0$ since \eqref{spoke} gives $d(G)\le F\le M-Y$. Each vertex therefore coincides with one diameter endpoint. Every maximum cut supplies a feasible table.
+
+For the algorithm take the better of the supplied and rounded cuts. Its size $R'$ satisfies $R'\ge14\lambda(m-R')$, so replacing $R$ by $R'$ in \eqref{aggregate} proves the guarantee. Below the diameter threshold the supplied cut suffices. The mesh requires at most $141$ rational comparisons. Rounding uses sums and differences of the initial probabilities and integers, all on a common denominator of polynomial bit length.
+\end{proof}
+
+\para{Adding edges.}
+Under the degree hypotheses alone, for any deficit $b$ the proof gives
+\begin{equation}\label{degreeterm}
+        d(G)\le D M+14\lambda(1-D)b.
+\end{equation}
+Take a diameter pair of the entire table, including any extra labels. If $D\le14\lambda(1-D)$ use $d(G)\le Dm$, otherwise use \eqref{aggregate}. Suppose $L$ new edges all cross with some maximum cut of $G$ and $M+L\ge14\lambda b$. Each scores at most $D$, so the union has metric optimum $M+L$, attained by that cut.
+
+\enlargethispage{.6\baselineskip}
+\para{Larger deficits.}
+For maximum degree $\Delta$,
+\begin{equation}\label{unclipped}
+                   d(G)\le M+\Delta m(1-D).
+\end{equation}
+Thus $L\ge\Delta m$ suffices for any $b$. For positive degrees $k_i$, Lemma~\ref{variance} at $x_i=1/2$ gives
+$M\ge\sum_i(k_i+1)/4\ge m(\Delta+1)/(2\Delta)$.
+For $D=0,1$ use the diameter and \eqref{degreeterm}. Put $t=(1-D)/D$ for $0<D<1$. If $(\Delta+1)(1+t)>2\Delta(1-\Delta t)$, this lower bound on $M$ and $d(G)\le Dm$ suffice. Otherwise apply Lemma~\ref{variance} at $x$. By \eqref{spoke}, $2s_i s_j\le s_i^2+s_j^2$ and $z(x_i)\ge s_i^2/t-s_i$,
+\[
+ \frac{d(G)}D-M\le\sum_i\big[(k_i+1)s_i-(1/t-k_i)s_i^2\big]
+ \le t\sum_i\frac{(k_i+1)^2}{4(1-k_i t)} .
+\]
+The last step completes the square. Subtracting $tM$ and dividing by $1+t$ gives
+\[
+ d(G)-M\le t\sum_i\frac{k_i(k_i+1)}{4(1-k_i t)}
+          \le \frac{tm(\Delta+1)}{2(1-\Delta t)}\le\Delta m(1-D).
+\]
+
+\para{Parity cannot simply be dropped.}
+Take a triangle and $L$ disjoint additional edges. Use three sites with distances $1-t^2,(1+t)/2,(1+t)/2$, putting the extra edges across the first pair. This is a pseudometric satisfying \eqref{pt} since there are only three sites. For a fixed mass $z$ on the third site the best remaining masses are equal, giving $(1-t^2)(1-z)^2+2(1+t)z(1-z)$. Its maximum is $1$ at $z=t/(1+t)$. The score exceeds the maximum cut $L+2$ by $t-(L+1)t^2$ for $0<t<1/(L+1)$. This is the free-vertex phenomenon of \cite[Theorem~34]{Wang}.
+
+\para{Dependence on degree.}
+The order $\lambda b$ in the sufficient threshold cannot be reduced uniformly, even on connected odd-degree graphs. For odd $k\ge3$, take $k$ triangles sharing just a vertex $C$. Give each of the $2k+1$ vertices a new leaf. Increase the number of edges away from $C$ from $3k$ to $q=k(k+1)-1$ by attaching two new leaves at a time to a current leaf. The difference is even and nonnegative. All degrees are odd and the largest is $2k+1$.
+
+Place the neighbours of $C$ at $A,B$, splitting each triangle pair and putting the extra neighbour at $A$. Extend to put every edge away from $C$ across $AB$. The three edge counts on $AB,AC,BC$ are $q,k+1,k$. Putting $C$ with $B$ leaves just $k$ edges uncut, optimal by the edge-disjoint triangles. Hence $b=k$, $M=q+k+1$.
+
+For $u>0$ small take the unit vectors $(1,0)$, $f(u)$ and $f(-ku)$ at $A,B,C$, where $f(t)=(t^2-1,2t)/(1+t^2)$. A quarter of squared chord length gives the three distances
+\[
+ \frac{1}{1+u^2},\qquad \frac{1}{1+k^2u^2},\qquad
+ \frac{(k+1)^2u^2}{(1+u^2)(1+k^2u^2)}.
+\]
+The first two are largest and their difference is at most the third. Ptolemy is automatic on three sites. The mass expression is one minus the squared norm of the mean vector. The score exceeds $M$ by
+\[
+       \frac{u^2(1-k^2 M u^2)}{(1+u^2)(1+k^2u^2)}>0
+\]
+for sufficiently small $u$. Thus $M/b$ can grow linearly in the maximum degree without cut equality.
+
+\section{A deterministic reduction to cubic graphs}\label{sec:cubic}
+For Theorem~\ref{criterion} we need a cut covering $14/15$ of the edges even in the no case.
+
+Our input is an unweighted list of $m\ge1$ equations $x_i\oplus x_j\oplus x_k=b$ over bits, with $\oplus$ denoting addition modulo two. Let $K$ be the maximum number satisfied. Repeated equations and repeated indices are allowed. For any fixed rational $0<\varepsilon<1/4$ it is NP-hard to distinguish
+\begin{equation}\label{gapinput}
+                K\ge(1-\varepsilon)m
+                 \quad\text{from}\quad K\le(1/2+\varepsilon)m .
+\end{equation}
+The gap follows from the \emph{proof} of H\aa stad's Theorem~5.4 \cite[pp.~27--29]{Hastad}. For a sufficiently small fixed dyadic $\delta\le\varepsilon/2$ the verifier gives a polynomial list of rational weights of sum one, with completeness at least $1-\delta$ and soundness at most $(1+\delta)/2$. For $r$ entries take $L=\lceil 4r/\varepsilon\rceil$. Round each weight times $L$ down and distribute the missing units to distinct entries. Use the resulting integers as multiplicities. Every score fraction changes by at most $r/L\le\varepsilon/4$, leaving completeness at least $1-3\varepsilon/4$ and soundness at most $1/2+\varepsilon/2$. Doubling the list preserves the gap and makes all counts even.
+
+\begin{prop}\label{prop:cubic}
+In deterministic polynomial time one can construct a connected triangle-free simple cubic graph $H$ with a proper three-edge-colouring. With $h$ vertices and $e=3h/2$ edges it satisfies $\MC(H)=e-6m+2K$. We supply a cut of size at least $e-5m$. Any cut of size $R$ yields an assignment satisfying at least $(R-e+6m)/2$ equations. We obtain $h=152m$ in general and $h=144m$ if $m$ and all variable occurrence counts are even.
+\end{prop}
+
+We use Sorkin's parity comparison from \cite[proof of Theorem~5.14, pp.~35--36]{Hastad} and the amplifier construction of Berman and Karpinski \cite[pp.~2--3 and Lemma~9]{BK}. In particular, \cite[p.~3]{BK} proposes replacing each vertex of a union of seven random matchings by a $14$-vertex block with eight terminals. We describe this block first. Pairing the two links for each occurrence in a single larger block saves eight vertices per equation. We prove both block inequalities directly.
+
+\subsection{A variable with many occurrences}
+A vertex on a bipartite piece has a prescribed side bit. Its \emph{encoded bit} is its cut bit plus its side bit modulo two. A link joining opposite sides crosses precisely when the two encoded bits agree. In particular each connected bipartite piece cuts all its internal edges when it is constant in encoded bits.
+
+\para{Two blocks per occurrence.}
+Use a block consisting of a $14$-cycle numbered from $0$ with three chords $0$--$7$, $2$--$9$, $4$--$11$. The eight vertices without chords are terminals, four on each side. Each will have one external edge.
+For any split of the vertices the number of internal edges crossing the split is at least the smaller number of terminals on one shore. Indeed if at least four edges cross we are done. For a nonconstant split with fewer crossings the cycle has just two crossings. Take the shorter interval, of length $\ell\le7$ in vertices. If it contains $k$ chord endpoints, precisely $2+k$ edges cross, since chords join antipodes. For $k=0$ the interval has at most two vertices, and for $k=1$ at most four, by the spacings $2,2,3$ of successive chord endpoints. This proves the claim.
+
+\begin{center}\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  zero/.style={circle,draw=deep,line width=.8pt,fill=white,minimum size=5.8pt,inner sep=0pt},
+  one/.style={zero,fill=deep}, internal/.style={muted,line width=.8pt},
+  lead/.style={clay,line width=1.15pt}]
+\foreach \offset/\n/\name in {0/14/Two per occurrence,4.05/26/One per occurrence,8.1/6/Row,12.15/4/Column}{
+ \begin{scope}[shift={(\offset,0)}]
+ \ifnum\n=26\tikzset{zero/.append style={minimum size=4.6pt},one/.append style={minimum size=4.6pt}}\fi
+ \foreach \i in {0,...,\numexpr\n-1\relax}{
+   \coordinate (v\i) at (90-360*\i/\n:1.04);
+   \draw[internal] (v\i)--({90-360*(\i+1)/\n}:1.04);
+ }
+ \ifnum\n>6
+   \ifnum\n=14
+     \foreach \i/\j in {0/7,2/9,4/11}{\draw[internal] (v\i)--(v\j);}
+     \foreach \i in {1,3,5,6,8,10,12,13}{\draw[lead] (v\i)--(90-360*\i/\n:1.32);}
+   \else
+     \foreach \i/\j in {0/17,2/11,4/21,6/15,7/24,9/18,13/22}{\draw[internal] (v\i)--(v\j);}
+     \foreach \i in {1,3,5,8,10,12,14,16,19,20,23,25}{\draw[lead] (v\i)--(90-360*\i/\n:1.32);}
+   \fi
+   \node[font=\sffamily\scriptsize,muted] at (0,1.36){0};
+ \else
+  \foreach \i in {0,...,\numexpr\n-1\relax}{\draw[lead] (v\i)--(90-360*\i/\n:1.32);}
+  \ifnum\n=6
+   \foreach \i in {0,3}{\draw[deep,line width=1.5pt] (v\i)--(90-360*\i/\n:1.38);}
+  \fi
+ \fi
+ \foreach \i in {0,...,\numexpr\n-1\relax}{
+   \ifodd\i\node[one] at (v\i){};\else\node[zero] at (v\i){};\fi}
+ \node[font=\sffamily\small,ink] at (0,-1.73){\name};
+ \end{scope}
+}
+\end{tikzpicture}
+\captext{Figure 2.}{The two variable blocks, a row and a column. Number the variable cycles clockwise from the top. Open and solid dots mark opposite sides. Chords cross without meeting. Each stub takes one edge. The row's top and bottom stubs connect to its variable and the other four to columns.}
+\end{minipage}\end{center}
+
+Setting the encoded bits of a block to their majority among terminals loses at most one external crossing per changed terminal. The split bound pays for all these losses.
+
+For a variable occurring $d>0$ times, take a bipartite $7$-regular multigraph on $d+d$ vertices with second largest adjacency eigenvalue at most $2\sqrt6$. Cohen's deterministic construction gives it as seven perfect matchings \cite[Lemma~2.4 and Sections~3--5, pp.~3--9]{Cohen}. For $d=1$ take seven parallel edges. Every set of $s\le d$ vertices has at least $s$ edges to its complement. Subtract the mean from its indicator and apply the Laplacian bound to get at least
+\[
+                   (7-2\sqrt6)s(1-s/(2d))\ge s .
+\]
+In particular this graph is connected.
+
+Replace each vertex by a block. Reserve a terminal of side zero on the left and of side one on the right, one of each for each occurrence. Connect the remaining terminals along the seven matchings, joining opposite sides. On the left use the three remaining side-zero terminals for the first three matchings, and on the right use side one for them. Use the other terminals for the last four. Parallel edges of the multigraph now have different endpoints.
+
+After each block votes, take the majority over all $2d$ blocks. Expansion recovers at least one edge per changed block, covering its reserved terminal. The variable becomes constant without reducing the cut or changing any external neighbour.
+
+\para{One block per occurrence.}
+For the second construction use a $26$-cycle numbered $0,\ldots,25$ with the seven chords
+\[
+ (0,17),\ (2,11),\ (4,21),\ (6,15),\ (7,24),\ (9,18),\ (13,22).
+\]
+Each chord joins opposite sides. The twelve remaining vertices are terminals, six on each side.
+
+\para{The split bound for the $26$-cycle.}
+Suppress the terminals, numbering the remaining vertices $0,\ldots,13$ in cyclic order starting at the old $0$. The numbers of terminals on the successive cycle edges are
+\[
+  1,1,1,0,1,1,1,1,1,0,2,0,1,1 .
+\]
+In the resulting cubic graph each even $i$ has neighbours $i+1,i-1,i-5$ modulo $14$. This graph is bipartite and has no $4$-cycle. Indeed, the six ordered differences of distinct offsets are $\pm2,\pm4,\pm6$, all distinct modulo $14$, so two even vertices cannot share two neighbours.
+
+Choose the shore with at most seven \emph{chord endpoints}. Consider a connected component of this shore in the original block, with $r$ chord endpoints. If $r=0$ it has at most two terminals and boundary two. Otherwise let $e_r$ count the edges induced by its $r$ endpoints in the suppressed graph. The component has at least $3r-2e_r$ boundary edges, since each edge leaving the endpoint set gives a distinct path that must leave the component.
+
+For $1\le r\le5$ the induced graph is a forest, giving boundary at least $r+2$. For $r=6,7$ it has at most $r$ edges. Any cycle would have length six and no chord, and a seventh vertex could meet it at most once by the girth bound. Thus any component with $r\ge4$ gives at least six boundary edges, enough for the smaller terminal count on the two shores.
+
+It remains to count terminals when $1\le r\le3$. Every terminal of the component lies on a run incident with one of its chord endpoints. Each adjacent pair of entries in the list sums to at most two, giving at most two terminals per endpoint, which suffices for $r=1,2$. For $r=3$, connectivity and the fact that the chords form a matching force two endpoints to be consecutive on the suppressed cycle. If their intervening run is nonempty, we counted it twice. If empty, at most one of these endpoints can touch two terminals, since only one run has length two. In either case there are at most five terminals. Summing the component boundaries now covers all terminals on the chosen shore, hence the smaller terminal count. A terminal majority therefore pays for every lost external crossing.
+
+\para{Joining the blocks.}
+Now take $d$ even and positive. On $d/2+d/2$ vertices use Cohen's construction with \emph{ten} perfect matchings, taking parallel edges for $d=2$. The second eigenvalue is at most $2\sqrt{9}=6$. For $s\le d/2$ the boundary has size at least
+\[
+                    (10-6)s(1-s/d)\ge2s .
+\]
+Replace each vertex by the new block. Reserve one terminal of each side in each block for a single occurrence. For the first five matchings join side zero on the left to side one on the right, and reverse the sides for the last five. All terminals are used once. After the block votes, a majority over blocks recovers at least two edges per changed block, even in a tie, covering both reserved terminals. The two constructions therefore give the same pair of external requests per occurrence after normalization.
+
+\newpage
+\subsection{One equation}
+Add a reference variable $w$ shared by all equations. For $x_i\oplus x_j\oplus x_k=b$, the four desired row bits are
+\[
+             r=(x_i\oplus b,\ x_j,\ x_k,\ w).
+\]
+In this notation $x_i,x_j,x_k,w$ are the encoded variable bits. The assignment decoded at variable $i$ is $x_i\oplus w$. The equation holds exactly when the four row bits have even parity.
+
+Link antipodes of each $6$-cycle row to its two reserved terminals, using opposite sides for equality and equal sides for the shift by one. Thus both links ask for the same encoded row bit after the variable is constant. Each of four columns is a $4$-cycle. Put one edge between each row and each column. We want it to reward equality on the diagonal and inequality off the diagonal.
+
+The row ends have the side bits on the left. Flipping the diagonal gives the column ends on the right.
+\[
+ \begin{pmatrix}
+ 1&1&0&0\\1&1&0&0\\1&0&0&1\\0&1&1&0
+ \end{pmatrix}
+ \qquad\longrightarrow\qquad
+ \begin{pmatrix}
+ 0&1&0&0\\1&0&0&0\\1&0&1&1\\0&1&1&1
+ \end{pmatrix}.
+\]
+Each left row and each right column has two of each bit, as required.
+
+\para{Normalizing the cycles.}
+Keep the variable blocks constant. For a nonconstant row in encoded bits, at least two internal edges are lost. If it is made constant, we can satisfy at least three of the six external requests. The only case needing attention is when exactly two internal edges are lost, all six requests hold, and they split three against three. Then the two bit classes are intervals of three consecutive vertices. Antipodes would disagree, impossible for the two variable links. This proves that every row can be made constant without loss. For a column the two recovered internal edges suffice, since one constant meets at least two of four requests.
+
+\para{Scoring.}
+For fixed constant rows, choose each column bit by majority. With even row parity, each column can meet three requests. With odd parity, one column meets four and the others meet two each. The optimum among the sixteen edges is therefore $12$ or $10$, respectively. Correct any row disagreeing with its variable links and reoptimize the columns. The two recovered links pay for the possible drop of two in this score.
+
+\begin{proof}[Proof of Proposition~\ref{prop:cubic}]
+There are $4m$ occurrences including the reference. Each uses $28$ variable vertices in the first construction and $26$ in the second. The rows and columns add $4\cdot6+4\cdot4=40$ vertices per equation. Thus $h$ is $152m$ or $144m$ respectively. Every vertex belongs to one even cycle and has one remaining edge. Those remaining edges form a perfect matching, so alternating two other colours on each cycle gives a proper three-edge-colouring. No edge repeats. A triangle could use at most one matching edge, which would have to be a chord of cycle distance two. The chord distances are seven or nine. All pieces are connected through the reference variable, after unused variables are omitted.
+
+For every assignment all except the $16m$ comparisons can be cut simultaneously. Optimizing the columns gives exactly $e-6m+2K$ at a best assignment. Conversely, the two majority steps, cycle normalization and row corrections convert any cut into one of this form for some assignment without decreasing its size. This proves both the optimum and the decoding guarantee.
+
+Each parity has odd support after cancellations. A uniform assignment thus satisfies $m/2$ equations in expectation. Fix bits by conditional expectations and extend as above. The cut has size at least $e-5m$ and crosses every cycle edge, chord, expander edge and variable-to-row link, as needed for recovery.
+\end{proof}
+
+\newpage
+\section{Hardness for a single round of swaps}\label{sec:hard}
+Only the tensor hardness conclusions need the next hypothesis. Theorem~\ref{encode}, Proposition~\ref{swap} and all cut and metric results are independent of it.
+
+\para{Spectral hypothesis for $\F$.}
+A spectral point $\varphi$ on tensors of a fixed order over $\F$ is nonnegative, additive under direct sum, multiplicative under the partywise tensor product and monotone under restriction, with $\varphi(I_V(r))=r$. Put $d_{ij}=\log_2\varphi(T(ij))$ for a binary wire on distinct parties and $d_{ii}=0$. Assume \eqref{mass} for all such points on \emph{three} parties and \eqref{pt} for all such points on \emph{four} parties.
+
+\begin{thm}\label{main}
+In each case below it is NP-hard to approximate any of the three values to the stated additive error, even under the promise that they coincide.
+\begin{enumerate}
+\item On a connected triangle-free simple cubic graph on $h$ vertices, approximate $\MC$, $B$ or $B_3$ to additive error $h/289$. A proper three-edge-colouring and a cut of size at least $211h/144$ can be supplied.
+\item On $N$ positions, approximate $\gap$, $B$ or $B_3$ for two paths to additive error $N/865$. The first path is in natural order. The second fixes just the two endpoints and swaps every interior position with one in the opposite half.
+\end{enumerate}
+The gain claim persists if the first interior half must be built from the two words
+\[
+                 \mathtt{000111111000},\qquad \mathtt{111000000111},
+\]
+the other half must be its reverse complement, and each endpoint must copy the adjacent bit. In particular it holds for strings balanced in each interior half.
+
+\emph{Conditional conclusion.} Under the spectral hypothesis over a fixed field $\F$, the same hardness and equality with the cut values hold for $\tau_\F$ in part~1 and $\rho_\F$ in part~2.
+\end{thm}
+\begin{proof}
+\emph{Unconditional reduction.}
+Use Proposition~\ref{prop:cubic} after doubling the list, and from here on let $m$ count the equations \emph{after} repetition. Thus $h=144m$, $e=216m$ and
+\[
+            M=\MC(H)=210m+2K\ge211m>14\cdot5m .
+\]
+Since $e-M\le5m$, Theorem~\ref{criterion} gives $B_3(H)=B(H)=M$. Join two copies of $H$ by a matching of corresponding vertices. This prism $W$ is simple and $4$-regular on $2h$ vertices. Each layer scores at most $M$ and each joining edge at most one. Complementary maximum cuts attain the sum, so
+\[
+            \MC(W)=B(W)=B_3(W)=2M+h .
+\]
+Apply Theorem~\ref{encode} and Proposition~\ref{swap} with the two fixed endpoints. The three path objectives have common value $4M+2h+2$ on $N=12h+2=1728m+2$ positions. Both metric optima are integers here.
+
+\emph{Separation of the thresholds.}
+Substituting \eqref{gapinput} gives the following bounds.
+\[
+\begin{array}{lcc}
+\toprule
+ & \text{Yes, at least} & \text{No, at most}\\
+\midrule
+ H &(212-2\varepsilon)m &(211+2\varepsilon)m\\
+ (S_*,D_*) &(1136-8\varepsilon)m+2 &(1132+8\varepsilon)m+2\\
+\bottomrule
+\end{array}
+\]
+For $\varepsilon=1/10\,000$ the graph gap is $2499m/2500$ and the path gap four times that. Since $N\le1729m$ for $m\ge2$, midpoint comparison works in deterministic polynomial time by the inequalities
+\[
+ \frac{288}{289}<\frac{2499}{2500},\qquad
+ \frac{2\cdot1729}{865}<4\cdot\frac{2499}{2500}.
+\]
+
+\emph{Conditional tensor step.}
+It suffices to have $\tau_\F(H)\le B_3(H)$ on the cubic outputs. Indeed the cut lower bound would give $\tau_\F(H)=M$. Multiplying decompositions for the two layers and expanding the matching gives $\tau_\F(W)\le2\tau_\F(H)+h$. The prism cut then forces equality. Theorem~\ref{encode} and Proposition~\ref{swap} give $\rho_\F(S_*,D_*)=4M+2h+2$.
+
+To see why the stated spectral hypothesis suffices, wire prices lie in $[0,1]$ by creation from a shared bit and projection to a scalar. Contracting two consecutive wires gives the triangle inequality. By subset normalization \cite[Lemmas~2.29 and 2.32]{Zhou}, prices on a subset of at least two parties either vanish or are the prices of a spectral point on that subset multiplied by the log-price of its binary diagonal, a number in $(0,1]$. Scaling down preserves the mass test and Ptolemy. Two-site mass tests follow from the price bound, and repeated sites in Ptolemy follow from symmetry and the zero diagonal. Thus each spectral table is feasible for $B_3$. Strassen duality \cite{Strassen}, in the form of \cite[Theorem~2.15]{Zhou}, now gives
+\[
+ \MC(G)\le \tau_\F(G)=\max_\varphi\sum_{ij\in E(G)}\log_2\varphi(T(ij))\le B_3(G).
+\]
+\para{An optimum using two blocks.}
+Take alternate edges of each construction cycle in $H$ to form a perfect matching $J$. The supplied cut of Proposition~\ref{prop:cubic} and a normalized maximum cut cross all of $J$. List matched pairs $(u,v)$ in cycle order, starting each cycle with the pair at positions $0,1$. List the $4m$ variable blocks first, then four columns and four rows per equation. Order each pair by the supplied bits $0,1$. Orient the cycles of $H-J$ with successor $f$. Subscripts $0,1$ denote the prism layers.
+
+For each pair, $S$ lists the triples of $u_0,u_1,v_0,v_1$ in order. Put $P_i=(R_{i_0},L_{i_1})$. The lower row of Figure~3 defines $D$, with matched pairs in the same order.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1.06cm,y=1cm,
+   tag/.style={font=\small,text=ink},
+   bar/.style={line width=.65pt,draw=clay,line cap=round}]
+\foreach \y/\row/\fl in {1.42/S/0,0/D/1}{
+   \node[anchor=east,font=\small] at (-.25,\y){$\row$};
+   \foreach \i in {0,...,11}{
+     \pgfmathtruncatemacro{\bit}{mod(floor((\i+3)/6)+\fl,2)}
+     \ifnum\bit=1\def\bg{deep}\def\fg{white}\else\def\bg{deep!10}\def\fg{deep}\fi
+     \fill[\bg] (\i+.032,\y-.68) rectangle (\i+.968,\y-.28);
+     \node[font=\sffamily\scriptsize\bfseries,text=\fg] at (\i+.5,\y-.482){\bit};
+   }
+   \foreach \x in {3,9}{\draw[bar] (\x-.75,\y-.19)--(\x+.75,\y-.19);}
+}
+\foreach \x/\top/\bot in {.5/{L_{u_0}}/{L_{u_0}},1.5/{C_{u_0}}/{C_{v_0}},
+   3/{P_u}/{P_{f(v)}},4.5/{C_{u_1}}/{C_{v_1}},5.5/{R_{u_1}}/{L_{v_0}},
+   6.5/{L_{v_0}}/{R_{u_1}},7.5/{C_{v_0}}/{C_{u_0}},9/{P_v}/{P_{f(u)}},
+   10.5/{C_{v_1}}/{C_{u_1}},11.5/{R_{v_1}}/{R_{v_1}}}{
+   \node[tag] at (\x,1.42){$\top$};
+   \node[tag] at (\x,0){$\bot$};
+}
+\end{tikzpicture}
+\captext{Figure 3.}{One block for a matched pair $(u,v)$. An underline spans two ports. The bits show the two separate lifts when $u_0$ has bit zero. Use the top word on $A$ and the reversed bottom word on $B$.}
+\end{minipage}\end{center}
+The $P_i$ are used once each, since $f$ is a permutation. All other labels stay within their block and appear once. The $P_i$ connectors are preserved, the connector $R_{u_1}L_{v_0}$ reverses, and block boundaries are unchanged. Each $P_{f(i)}$ contributes two spokes projecting to $i_0 f(i)_0$ and $i_1 f(i)_1$. The four remaining ports contribute $u_0v_0,v_0v_1,u_0u_1,u_1v_1$. Thus the graph read back from the two orders is exactly $W$.
+
+\begin{samepage}
+Take any cut crossing $J$ and give the two layers complementary bits. If $u_0$ has bit $z$, the four centres in $S$ have bits $z,1-z,1-z,z$. The four centres in $D$ have complementary bits in the same positions. Copy each supply centre to its two ports, using $S$ for the first half and $\rev D$ for the second. The result has precisely the stated form, with opposite bits at its two outer ends. Its gain, including the fixed endpoints, is $4\cut_H+2h+2$. Choosing the normalized maximum cut proves the restricted claim. Other maximizing strings need not have this form, as Proposition~\ref{concentration} will show.\qedhere\par\end{samepage}
+\end{proof}
+
+\newpage
+\para{Other gap constants.}
+For any fixed $c<1/288$ and $c'<1/864$ with $c,c'>0$, the same proof gives hardness at errors $ch$ and $c'N$. Choose $\varepsilon$ small enough that $288c<1-4\varepsilon$ and $3456c'<4(1-4\varepsilon)$, then repeat the list an even constant number of times to absorb the two endpoints. Similarly, for every fixed $283/284<\alpha\le1$, finding a string attaining at least $\alpha$ times the optimum is NP-hard. The ratio of the no threshold to the yes threshold is
+\[
+  \frac{1132+8\varepsilon+2/m}{1136-8\varepsilon+2/m}>\frac{283}{284}.
+\]
+It tends to $283/284$ as $\varepsilon\to0$ and $m\to\infty$. Choose $\varepsilon$ and the repetition count so that the ratio is strictly below $\alpha$. The same argument applies to any lower estimate between $\alpha$ times the value and the value for either metric optimum, and conditionally for the tensor rate.
+
+\para{Matching guarantees on the reduction image.}
+On the $26$-cycle outputs, $m=(N-2)/1728$ and $m/2\le K\le m$. Thus
+\[
+  211m\le M\le212m,\qquad 1132m+2\le\gap(S_*,D_*)\le1136m+2.
+\]
+The midpoint estimates $423m/2$ and $1134m+2$ have errors at most $m/2=h/288$ and $2m=(N-2)/864$, respectively. Repeating the first word throughout the first interior half and completing the string as in Theorem~\ref{main} lifts the supplied alternating cut. It attains at least $(1132m+2)/(1136m+2)>283/284$ of optimum.
+
+There is also a sharp minimization result on these outputs. Let $q$ count the demand-only edges. These are $8h$ spokes and two end edges. The minimum number of uncut edges of $H$ and the minimum shortfall from $q$ over strings satisfy
+\[
+ b_H=e-M=6m-2K,\qquad q-\gap(S_*,D_*)=4b_H .
+\]
+Since $4m\le b_H\le5m$, the supplied cut and its word lift give a factor $5/4$ for the respective minima. Achieving any fixed factor $1\le\beta<5/4$ is NP-hard. Choose $\varepsilon$ so that $\beta(4+2\varepsilon)<5-2\varepsilon$ and use \eqref{gapinput} to separate $b_H\le(4+2\varepsilon)m$ from $b_H\ge(5-2\varepsilon)m$.
+
+\para{Decision problem.}
+Deciding whether the gain reaches a given integer is NP-complete on the indicated permutations, also under either string restriction. Checking the string proves membership. For hardness use the ceiling of the midpoint of the two path thresholds.
+
+\para{Arbitrary occurrence counts.}
+With two $14$-cycles per occurrence, $h=152m$, $M=222m+2K\ge223m$ and $N=1824m+2$. The same proof works with $8m$ variable blocks, and $\varepsilon=1/2000$ gives errors $h/305$ and $N/915$ since
+\[
+  \frac{304}{305}<\frac{499}{500},\qquad
+  \frac{2\cdot1826}{915}<4\cdot\frac{499}{500}.
+\]
+Here $m$ can be as small as one.
+
+\newpage
+\para{Recovering a string from a table.}
+Given just the constructed permutation and a rational feasible table, we can recover a string whose gain is at least the table score. Read $h=(N-2)/12$ and remove the fixed ends. The second half of the target reads $\rev D_A$ on the first half's labels, so one recovers $D$ and hence $W$. Keep layer zero to obtain $H$. The first half of the target reads $S_B$, identifying the same centres on $B$ in base order. The alternating cut on the ordered base vertices is exactly the supplied cut.
+
+Project the two halves to their supply centres. If $L$ is the best of the four resulting scores on $H$, the path score is at most $4L+2h+2$, allowing one per vertical edge and per new end. Apply Theorem~\ref{criterion} to that best table. The rounded cut need not cross $J$.
+
+The first fourteen vertices of $H$ distinguish the constructions, even if $h$ is a multiple of both $144$ and $152$. Within-pair exchanges preserve this set. In the original cycle order it induces a path and the single chord $(2,11)$ in the $26$-cycle construction, hence fourteen edges, or a $14$-cycle with three chords, hence seventeen. We can now read $m$ and the consecutive blocks, columns and rows from their sizes. The connected components induced on the variable vertices identify the variables. Within each block the vertices of internal degree two are exactly its terminals.
+
+Express the rounded bits as flips from the supplied cut. The location of the supplied cut's crossings matters. It crosses all internal and inter-block variable edges, so the two majority steps of Proposition~\ref{prop:cubic} apply to the flips. Resolve ties by zero. Both links of a row also cross in the supplied cut, so they request the same flip as their variable. Set each row accordingly and optimize each column. These choices agree with first making rows and columns constant, then correcting rows and reoptimizing columns. Thus the cut does not decrease. The restricted lift has gain at least $4L+2h+2$.
+
+\para{A leaf-labelled version.}
+Kelk and Fischer \cite[Section~5 and Corollary~5.7, p.~27]{Kelk} prove hardness for two-state maximum parsimony distance on binary trees. Here is a direct consequence for caterpillars of maximum degree four. Hang the same two distinct labelled leaves at each corresponding vertex of $S,D$. For a binary leaf assignment let the parsimony score be the minimum number of changing edges over all extensions to the spine. The maximum difference of scores is exactly $\gap(S,D)$. Indeed, use an optimal supply extension on the demand spine as well. Its pendant costs cancel, proving the upper bound. Conversely, copy a maximizing string to both leaves at each site. Each changed spine bit in an alternative extension costs two pendant changes and saves at most two spine changes. Thus the prescribed extension is optimal on both trees. For an involution, relabelling reverses the sign of the difference, so the maximum absolute difference is the same. Approximation to additive error $n/1730$ on these caterpillars with $n=2N$ leaves is therefore NP-hard.
+
+\subsection{How much of an optimal table is a cut?}\label{sec:stability}
+\begin{prop}\label{concentration}
+For the paths constructed from $m$ equations in Theorem~\ref{main}, put $b_H=3h/2-\MC(H)$. For a feasible table $d$ for $B_3$, denote the optimum minus its score by $\eta$. For every diameter pair $a,b$ there is a set $E$ of $4b_H\le20m$ ports such that
+\[
+                \sum_{i\notin E} \min(d_{ai},d_{bi})\le81\eta .
+\]
+In particular, at optimum all but at most $4b_H$ labels lie at two sites at distance one. The number of exceptions is sharp on every constructed instance.
+\end{prop}
+
+\begin{proof}
+Write $w_i=\min(d_{ai},d_{bi})$. Every feasible table satisfies
+\begin{equation}\label{pair}
+                   w_i+w_j\le16(1-d_{ij}).
+\end{equation}
+\newpage
+If the diameter $D$ vanishes the claim is immediate. Otherwise use the coordinates of Section~\ref{sec:round}, now for arbitrary $D>0$. Set $t=(1-D)/D$. For a single site abbreviate
+\[
+ u=\min(x,1-x),\quad p=u+s=w_i/D,\quad A=z(x)+s,\quad g=z(x)-s-s^2 .
+\]
+Then $s^2\le t A$ by the same mass test, and $u/2\le z(x)\le u$. For $t\ge1/10$, we have $s^2\le tp$, so $s\le t+p/4$ and $p\le1/2+t+p/4$. Thus $p\le 8t$.
+For $t\le1/10$, use $p\le 2A-s$ to get
+\[
+ p-4g\le 7s-(2-4t)A\le 7\sqrt{tA}-\tfrac85 A\le8t ,
+\]
+the last step by the arithmetic--geometric mean inequality. Now $g_i+g_j\le1-r_{ij}$ by \eqref{spoke}, since $1-Q(x_i,x_j)-z(x_i)-z(x_j)=(1-x_i-x_j)^2$. In both ranges $w_i+w_j\le16(1-D)+4(D-d_{ij})$, proving \eqref{pair}.
+
+Take both vertical matchings on the projected centres and the two new demand edges. Their total deficit from one is at most $\eta$. Indeed each $H$ scores at most $\MC(H)$, and the port projection losses and new supply costs are nonnegative. These pairs cover the centres, $x,y$ and two ports. Summing \eqref{pair} and dropping the port terms bounds the sum $R$ of $w_i$ over the centres and $x,y$ by $16\eta$.
+
+Assign each centre to the nearer of $a,b$, breaking ties towards $a$. At least $4b_H$ ports have both centres assigned to the same end, by the maximum cut bound on the four copies of $H$. Choose any $4b_H$ such ports for $E$. For each port $p$ write $e_p=d_{jp}-d_{ip}$ using its supply and demand centres $i,j$, respectively (on $B$, in $\rev D_B$ and $S_B$). Then
+\[
+ e_p\le w_i+w_j\quad\text{on excluded ports},\qquad
+ e_p+w_p\le 1+w_i\quad\text{on retained ports}.
+\]
+The first inequality follows by projection and the second from $w_p\le w_i+d_{ip}$. Each centre occurs twice in each role. There are $8h-4b_H=4\MC(H)+2h$ retained ports, and $\sum_p e_p$ is at least this number minus $\eta$ since the two endpoints add at most two. Summing gives $\sum_{\rm retained\ ports}w_p\le4R+\eta$. Including the centres and endpoints proves the bound.
+
+At optimum the two end gains are one, so $D=1$. To witness sharpness, use the normalized maximizing string from the proof of Theorem~\ref{main}. Exactly $4b_H$ ports have equal centre bits, none of them outermost since $J$ crosses. Move these ports independently to any points of $[0,1]$, keeping all other sites at their bits. The ordinary distance on the interval satisfies Ptolemy and the full mass bound, the latter by integration of threshold cuts. Each moved port still contributes zero. Putting all of them at $1/2$ attains the stated exception count. Choosing each of them in $\{0,1\}$ instead gives at least $2^{4b_H}$ maximizing strings with the same centre bits.
+\end{proof}
+
+\section{Prior work and scope}
+\para{Rank and cuts.}
+Zhou \cite[Lemma~4.2 and Theorem~5.22]{Zhou} uses near-saturation of an edge and a large complete bipartite graph to obtain hardness at additive error $1/8$ for the exponent of general unweighted graphs. Wang, Cao, Li and Gao \cite[Theorem~34 and Corollary~35]{Wang} give an eventual cut equality criterion in terms of free vertices for a dominant edge or a sufficiently heavy bipartite set. Theorem~\ref{criterion} treats unit edges and allows a positive fraction to remain uncut. Odd degrees give a variance margin even when the uncut edges are distributed throughout the graph.
+
+\para{Metric gaps.}
+Tomar \cite[Corollaries~8.29--8.30]{Tomar} gives linear additive hardness for $B$ and conditional hardness for the exponent, including on $4$-regular line graphs of cubic graphs. Theorem~\ref{encode} already transfers this line-graph result to paths under the same hypotheses.
+
+\newpage
+Lepiarz \cite[Theorem~1]{Uniform} bounds the loss from $9t/4$ by at least $3/10$ for a non-three-colourable graph partitioned into $t$ triangles, and obtains at least $11/20$ for line graphs of class-two cubic graphs \cite[Theorem~1]{Lines}. Here the cubic graphs are triangle-free and three-edge-colourable. Using the amplifier strategy of \cite{BK}, we obtain cut equality in both cases of the promise.
+
+\para{Spectral inputs.}
+Both spectral inequalities are stated in all arities in \cite[Proposition~3]{Wang}. See also \cite[Lemma~3.2]{Zhou} for mass and \cite[Theorem~3.15(1) and Lemma~2.48]{Zhou} for the route from a CAT(0) extension to Ptolemy. Tomar \cite[Theorem~8.3, Proposition~8.4 and Appendix~C]{Tomar} supplies a proof of mass over infinite fields and spells out the hypotheses for his general upper bound. Our conditional result uses only the stated local hypotheses and no formula for rectangular matrix multiplication such as (H13) in \cite{Tomar}.
+
+Graphs and permutations can be exponentially shorter than dense tensor arrays. Our local linear maps give no bound on physical success probabilities.
+
+\para{Verification.}
+Both block inequalities have direct proofs in Section~\ref{sec:cubic}. As independent checks for the $26$-cycle, the program enumerates $15\,275$ short cycle boundaries and tests unit-capacity flows for all $924$ balanced terminal splits. Other tests include $19\,836$ labelled simple $4$-regular graphs, wire contractions, matching polynomials, rational rounding and both cubic constructions.
+
+Lean verifies the $14$-cycle, row, column and parity inequalities, the variance lemma and cut rigidity and exactness for $M\ge40\lambda b$. This suffices here since $211>40\cdot5$. It also verifies the port comparisons, paired permutation and scores, $14$-cycle gap arithmetic and main inequalities of Proposition~\ref{concentration}. The improved $14\lambda b$ criterion, the $26$-cycle argument, the global reductions and the tensor arguments are outside the formalization.
+
+
+\small\raggedright
+\begin{thebibliography}{10}
+\bibitem{BK}
+P. Berman and M. Karpinski.
+\href{https://theory.cs.uni-bonn.de/ftp/reports/cs-reports/2001/85230-CS.pdf}{Efficient amplifiers and bounded degree optimization}.
+University of Bonn, report 85230-CS, 2001.
+\bibitem{Cohen}
+M. B. Cohen.
+\href{https://arxiv.org/abs/1604.03544v1}{Ramanujan graphs in polynomial time}.
+arXiv:1604.03544v1, 2016.
+\bibitem{Hastad}
+J. H\aa stad.
+\href{https://people.kth.se/~johanh/optimalinap.pdf}{Some optimal inapproximability results}.
+\emph{J. ACM} 48 (2001), 798--859. Page references to the author's version of 18 February 2002.
+\bibitem{Kelk}
+S. Kelk and M. Fischer.
+\href{https://arxiv.org/abs/1412.4076v2}{On the complexity of computing MP distance between binary phylogenetic trees}.
+arXiv:1412.4076v2, 2015.
+\bibitem{Uniform}
+P. Lepiarz.
+\href{https://hexagonmath.org/2612.01641v2}{A uniform Ptolemaic gap of $3/10$ for graphs with a triangle decomposition}.
+Hexagon 2612.01641v2, 2026.
+\bibitem{Lines}
+P. Lepiarz.
+\href{https://hexagonmath.org/2612.02049v1}{Ptolemaic gaps for line graphs of class-two cubic graphs}.
+Hexagon 2612.02049v1, 2026.
+\bibitem{Strassen}
+V. Strassen. \href{https://doi.org/10.1515/crll.1988.384.102}{The asymptotic spectrum of tensors}.
+\emph{J. Reine Angew. Math.} 384 (1988), 102--152.
+\bibitem{Tomar}
+T. S. Tomar. \href{https://hexagonmath.org/2612.00226v5}{Euclidean prices for tensors and graphs}.
+Hexagon 2612.00226v5, 2026.
+\bibitem{Wang}
+Z. Wang, Y. Cao, H. Li and X.-S. Gao.
+\href{https://arxiv.org/abs/2611.37796v1}{Three-block bounds for the asymptotic rank of weighted graph tensors}.
+arXiv:2611.37796v1, 2026.
+\bibitem{Zhou}
+H. Zhou.
+\href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}.
+arXiv:2611.38525v3, 2026.
+\end{thebibliography}
+\end{document}
