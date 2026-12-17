@@ -2,9 +2,9 @@
 
 **Mack Grenfell** · 16 December 2026
 
-[Paper](paths.pdf) · [LaTeX](paths.tex) · [Worked examples](CHECKS.md) · [Lean checks](lean/README.md) · [Scope of verification](evidence/review.md)
+[Paper](paths.pdf) · [LaTeX](paths.tex) · [Worked examples](CHECKS.md) · [Lean checks](lean/README.md) · [Scope of verification](evidence/review.md) · [Citation](#citation)
 
-**This preprint is primarily AI-generated and has not been peer reviewed.** The author reports human checks of the earlier version. The 26-cycle proof, stronger cut criterion and revised approximation bounds have had AI and computational checks only. OpenAI systems developed the arguments and wrote the manuscript, figures and programs. Earlier AI feedback included Astra and Gemini Neon.
+**This preprint is primarily AI-generated and has not been peer reviewed.** Mack Grenfell reports human checks of the earlier version. The 26-cycle proof, stronger cut criterion and revised approximation bounds have had AI and computational checks only. OpenAI systems developed the arguments and wrote the manuscript, figures and programs. Earlier AI feedback included Astra and Gemini Neon.
 
 ## Results
 
@@ -43,3 +43,15 @@ All figures and references are in the single TeX source. The packages include Ti
 The [computation guide](CHECKS.md) gives examples on 3,458 and 3,650 positions. The [Python output](evidence/python.txt) records the 26-cycle checks, the rational clipping tests and the unrestricted equation scores. The [Lean instructions](lean/README.md) list the pinned dependencies, proof interfaces and scope. The [replay output](evidence/lean.txt) includes all module digests and axiom reports.
 
 The [SHA-256 manifest](SHA256SUMS) covers all supplied files except itself. Run `shasum -a 256 -c SHA256SUMS` here to verify it.
+
+## Citation
+
+[Mack Grenfell](https://orcid.org/0009-0009-6690-5121) (contributor). *The cost of reordering a tensor path*. Preprint, 2026. [GitHub release v1](https://github.com/macklpgr/tensor-paths/releases/tag/v1).
+
+The text is primarily AI-generated. The [citation file](CITATION.cff) lists names for contributor credit only.
+
+[Source and checks at `e247a1c146aa`](https://github.com/macklpgr/tensor-paths/tree/e247a1c146aa4b2790ecf56d4bdcfdbc21fd4a2c) · [Original release PDF](https://github.com/macklpgr/tensor-paths/releases/download/v1/tensor-paths.pdf)
+
+SHA-256 of the release PDF
+
+`f16d3c4d0d8d18bc54411895fdb902b621a493245eeb692f910337edac590639`

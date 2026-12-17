@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the preprint. The text is primarily AI-generated. Names in the author fields indicate contributor credit only."
+title: "Verification files for The cost of reordering a tensor path"
+authors:
+  - family-names: "Grenfell"
+    given-names: "Mack"
+    orcid: "https://orcid.org/0009-0009-6690-5121"
+version: "v1"
+date-released: "2026-12-16"
+commit: "e247a1c146aa4b2790ecf56d4bdcfdbc21fd4a2c"
+url: "https://github.com/macklpgr/tensor-paths/releases/tag/v1"
+preferred-citation:
+  type: generic
+  title: "The cost of reordering a tensor path"
+  authors:
+    - family-names: "Grenfell"
+      given-names: "Mack"
+      orcid: "https://orcid.org/0009-0009-6690-5121"
+  year: 2026
+  date-published: "2026-12-16"
+  version: "v1"
+  url: "https://github.com/macklpgr/tensor-paths/releases/tag/v1"
+  notes: "Preprint, GitHub release v1. The text is primarily AI-generated. Names in the author fields indicate contributor credit only."
